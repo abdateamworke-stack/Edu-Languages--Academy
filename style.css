@@ -1,0 +1,487 @@
+:root {
+    --bg-color: #f7fafc;
+    --navbar-bg: #ffffff;
+    --text-main: #1a202c;
+    --text-muted: #4a5568;
+    --logo-color: #2d3748;
+    --nav-link: #4a5568;
+    --badge-bg: rgba(0, 168, 132, 0.1);
+    --badge-text: #00a884;
+    --sphere-bg: linear-gradient(135deg, #00a884, #007bff);
+    --border-color: rgba(0, 0, 0, 0.05);
+}
+
+body.dark-mode {
+    --bg-color: #0b0f19;
+    --navbar-bg: #0b0f19;
+    --text-main: #ffffff;
+    --text-muted: #a0aec0;
+    --logo-color: #ffffff;
+    --nav-link: #a0aec0;
+    --badge-bg: rgba(255, 184, 0, 0.1);
+    --badge-text: #ffb800;
+    --sphere-bg: linear-gradient(135deg, #ffb800, #ff4500);
+    --border-color: rgba(255, 255, 255, 0.05);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    /* ضفنا خطوط تدعم العربي والانجليزي مع بعض بشكل شيك جداً */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, Cairo, sans-serif;
+    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* الهيدر */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 60px;
+    background-color: var(--navbar-bg);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.logo {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--logo-color);
+    white-space: nowrap;
+}
+
+.logo .highlight {
+    color: #00a884;
+}
+
+body.dark-mode .logo .highlight {
+    color: #ffb800;
+}
+
+.nav-links a {
+    color: var(--nav-link);
+    text-decoration: none;
+    margin: 0 20px;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.nav-links a:hover, .nav-links a.active {
+    color: #00a884;
+}
+
+body.dark-mode .nav-links a:hover, body.dark-mode .nav-links a.active {
+    color: #ffb800;
+}
+
+.header-btns {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.theme-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.lang-btn {
+    background: transparent;
+    border: none;
+    color: #00a884;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+body.dark-mode .lang-btn {
+    color: #ffb800;
+}
+
+.login-btn {
+    background-color: #00a884;
+    color: #fff;
+    border: none;
+    padding: 10px 24px;
+    font-weight: 700;
+    border-radius: 50px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+body.dark-mode .login-btn {
+    background-color: #ffb800;
+    color: #0b0f19;
+}
+
+/* الـ Hero Section */
+.hero-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: calc(100vh - 80px);
+    padding: 40px 60px;
+}
+
+.hero-container {
+    width: 100%;
+    max-width: 1300px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 60px;
+}
+
+.hero-text {
+    flex: 1.4;
+}
+
+/* تظبيط اتجاه محاذاة النص بناءً على لغة الصفحة تلقائياً */
+html[dir="rtl"] .hero-text {
+    text-align: right;
+}
+html[dir="ltr"] .hero-text {
+    text-align: left;
+}
+
+.badge {
+    background: var(--badge-bg);
+    color: var(--badge-text);
+    border: 1px solid var(--border-color);
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-block;
+    margin-bottom: 20px;
+}
+
+.hero-text h1 {
+    font-size: 44px;
+    font-weight: 800;
+    line-height: 1.3;
+    margin-bottom: 25px;
+}
+
+.hero-text p {
+    color: var(--text-muted);
+    font-size: 17px;
+    line-height: 1.8;
+    margin-bottom: 35px;
+}
+
+.start-btn {
+    background-color: #00a884;
+    color: #fff;
+    border: none;
+    padding: 15px 35px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 50px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 4px 20px rgba(0, 168, 132, 0.2);
+}
+
+body.dark-mode .start-btn {
+    background-color: #00a884;
+}
+
+.hero-visual-area {
+    flex: 0.8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.glowing-sphere {
+    width: 280px;
+    height: 280px;
+    background: var(--sphere-bg);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 10px 40px var(--border-color);
+    animation: bounceFloat 5s ease-in-out infinite;
+}
+
+.platform-icon {
+    font-size: 90px;
+    color: #fff;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+}
+
+@keyframes bounceFloat {
+    0% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(5deg); }
+    100% { transform: translateY(0px) rotate(0deg); }
+}
+
+/* =================================================== */
+/* 🛠️ الـ Responsive الشغال 100% للموبيل 🛠️ */
+/* =================================================== */
+@media (max-width: 768px) {
+    .navbar {
+        padding: 15px 20px;
+        gap: 10px;
+    }
+
+    .logo {
+        font-size: 15px;
+    }
+
+    .nav-links {
+        display: none;
+    }
+
+    .header-btns {
+        gap: 10px;
+    }
+
+    .login-btn {
+        padding: 8px 14px;
+        font-size: 13px;
+    }
+
+    .lang-btn, .theme-btn {
+        font-size: 14px;
+    }
+
+    .hero-section {
+        padding: 30px 20px;
+        min-height: auto;
+    }
+
+    .hero-container {
+        flex-direction: column;
+        gap: 40px;
+        text-align: center !important;
+    }
+
+    /* عشان في الموبيل الكلام يفضل متوسّط في اللغتين */
+    html[dir="rtl"] .hero-text, html[dir="ltr"] .hero-text {
+        text-align: center;
+    }
+
+    .hero-text h1 {
+        font-size: 26px;
+        margin-bottom: 15px;
+    }
+
+    .hero-text p {
+        font-size: 15px;
+        margin-bottom: 25px;
+    }
+
+    .start-btn {
+        margin: 0 auto;
+        padding: 12px 30px;
+        font-size: 15px;
+    }
+
+    .glowing-sphere {
+        width: 180px;
+        height: 180px;
+    }
+
+    .platform-icon {
+        font-size: 55px;
+    }
+}
+/* =================================================== */
+/* 🔐 تنسيقات صفحة تسجيل الدخول وإنشاء الحساب 🔐 */
+/* =================================================== */
+
+.auth-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: calc(100vh - 80px);
+    padding: 20px;
+}
+
+/* كارد التسجيل الزجاجي المدمج الفخم */
+.auth-card {
+    background-color: var(--navbar-bg);
+    width: 100%;
+    max-width: 450px;
+    padding: 40px 35px;
+    border-radius: 24px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+body.dark-mode .auth-card {
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.auth-header h2 {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.auth-header p {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+/* تنسيق حقول الإدخال */
+.form-group {
+    margin-bottom: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+html[dir="rtl"] .form-group {
+    text-align: right;
+}
+html[dir="ltr"] .form-group {
+    text-align: left;
+}
+
+.form-group label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+/* حاوية الإدخال مع الأيقونة */
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-wrapper i {
+    position: absolute;
+    color: #a0aec0;
+    font-size: 16px;
+    transition: color 0.3s ease;
+}
+
+/* توزيع الأيقونات حسب اتجاه اللغة */
+html[dir="ltr"] .input-wrapper i { left: 15px; }
+html[dir="rtl"] .input-wrapper i { right: 15px; }
+
+.input-wrapper input {
+    width: 100%;
+    padding: 14px 15px;
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    color: var(--text-main);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* ضبط الـ padding الداخلي للتكست عشان ميكتبش فوق الأيقونة */
+html[dir="ltr"] .input-wrapper input { padding-left: 45px; }
+html[dir="rtl"] .input-wrapper input { padding-right: 45px; }
+
+.input-wrapper input:focus {
+    border-color: #00a884;
+    box-shadow: 0 0 0 3px rgba(0, 168, 132, 0.1);
+}
+
+body.dark-mode .input-wrapper input:focus {
+    border-color: #ffb800;
+    box-shadow: 0 0 0 3px rgba(255, 184, 0, 0.1);
+}
+
+.input-wrapper input:focus + i {
+    color: #00a884;
+}
+body.dark-mode .input-wrapper input:focus + i {
+    color: #ffb800;
+}
+
+/* زرار الدخول الكبير */
+.auth-btn {
+    width: 100%;
+    padding: 14px;
+    background-color: #00a884;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 10px;
+    transition: background 0.3s ease, transform 0.2s ease;
+}
+
+body.dark-mode .auth-btn {
+    background-color: #ffb800;
+    color: #0b0f19;
+}
+
+.auth-btn:hover {
+    transform: translateY(-2px);
+    opacity: 0.95;
+}
+
+.auth-btn:active {
+    transform: translateY(0);
+}
+
+/* الفوتر الخاص بتبديل الحساب */
+.auth-footer {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.auth-footer a {
+    color: #00a884;
+    text-decoration: none;
+    font-weight: 700;
+    transition: color 0.3s ease;
+}
+
+body.dark-mode .auth-footer a {
+    color: #ffb800;
+}
+
+/* متجاوب تماماً مع الموبيل */
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 30px 20px;
+        border-radius: 20px;
+    }
+    .auth-header h2 {
+        font-size: 24px;
+    }
+}

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication - Edu Languages Academy</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- استدعاء مكتبات الفايربيز الأساسية (Compat SDK) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    
+    <style>
+        /* تنسيق زر التحقق السريع من كود المدرس */
+        .btn-verify-teacher {
+            background: rgba(30, 189, 92, 0.1);
+            border: 1px dashed #1ebd5c;
+            color: #1ebd5c;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .btn-verify-teacher:hover {
+            background: #1ebd5c;
+            color: #000000;
+        }
+
+        /* تنسيق خيار نسيت كلمة المرور */
+        .forgot-pass-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: -10px;
+            margin-bottom: 20px;
+        }
+        .btn-forgot-link {
+            background: none;
+            border: none;
+            color: #6b7280;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: underline;
+            transition: color 0.2s ease;
+        }
+        .btn-forgot-link:hover {
+            color: #1ebd5c;
+        }
+
+        /* تصميم الشاشة الكبيرة المنبثقة للتنويه (Modal Popup Notice) */
+        .id-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+        .id-modal-card {
+            background: #ffffff;
+            color: #1f2937;
+            max-width: 480px;
+            width: 100%;
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            animation: fadeInModal 0.3s ease-out;
+        }
+        @keyframes fadeInModal {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .id-modal-icon {
+            font-size: 3.5rem;
+            color: #eab308;
+            margin-bottom: 15px;
+        }
+        .id-modal-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #1f2937;
+            margin-bottom: 12px;
+        }
+        .id-modal-desc {
+            font-size: 0.95rem;
+            color: #4b5563;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        .btn-modal-close {
+            background: #1ebd5c;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 13px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-modal-close:hover { background: #17a44e; }
+    </style>
+</head>
+<body>
+
+    <!-- هيدر المنصة -->
+    <header class="navbar">
+        <div class="logo" data-i18n="logo">
+            Learning with <span class="highlight">Edu Languages Academy</span>
+        </div>
+        <div class="header-btns">
+            <button id="lang-toggle" class="lang-btn" type="button">العربية</button>
+        </div>
+    </header>
+
+    <main class="auth-section">
+        <div class="auth-card">
+            
+            <div class="auth-header">
+                <h2 id="auth-title" data-i18n="auth-title-login">Welcome Back</h2>
+                <p id="auth-subtitle" data-i18n="auth-subtitle-login">Log in to continue your journey to the top</p>
+            </div>
+
+            <form id="auth-form">
+                <!-- حقل الاسم (يظهر في الساين اب فقط) -->
+                <div class="form-group" id="name-field" style="display: none;">
+                    <label data-i18n="label-name">Full Name</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="user-name" placeholder="Abdelrahman Ezzat">
+                    </div>
+                </div>
+
+                <!-- حقل الإيميل -->
+                <div class="form-group" id="email-group">
+                    <label data-i18n="label-email">Email Address</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" id="user-email" placeholder="example@mail.com" required>
+                    </div>
+                </div>
+
+                <!-- حقل الهاتف -->
+                <div class="form-group" id="phone-group">
+                    <label data-i18n="label-phone">Phone Number</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-phone"></i>
+                        <input type="tel" id="user-phone" placeholder="01xxxxxxxxx" required>
+                    </div>
+                </div>
+
+                <!-- حقل كود المدرس -->
+                <div class="form-group" id="teacher-field">
+                    <label data-i18n="label-teacher">Teacher Code (Optional)</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                        <input type="text" id="teacher-code" placeholder="xxxxx">
+                    </div>
+                    <button type="button" class="btn-verify-teacher" id="btn-quick-admin-login">
+                        <i class="fa-solid fa-right-to-bracket"></i> <span data-i18n="btn-quick-admin">Quick Admin Login</span>
+                    </button>
+                </div>
+
+                <!-- حقل الباسورد -->
+                <div class="form-group" id="password-group">
+                    <label data-i18n="label-pass">Password</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="user-password" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <!-- عند الضغط عليه يتوجه الطالب فوراً لصفحة الدعم الفني -->
+                <div class="forgot-pass-container" id="forgot-password-area">
+                    <button type="button" class="btn-forgot-link" id="btn-reset-mode-trigger" data-i18n="link-forgot">Forgot Password?</button>
+                </div>
+
+                <button type="submit" class="auth-btn" id="submit-btn">
+                    <span data-i18n="btn-login">Login</span> <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <span id="footer-text" data-i18n="text-dont-have">Don't have an account? </span>
+                <a href="#" id="switch-auth-mode" data-i18n="link-signup">Create one</a>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- المودال التنويهي وفتح الداشبورد -->
+    <div class="id-modal-overlay" id="id-notice-modal">
+        <div class="id-modal-card">
+            <div class="id-modal-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div class="id-modal-title" id="modal-title-text">Important Notice!</div>
+            <div class="id-modal-desc" id="modal-desc-text">
+                Your account has been registered successfully! Please note that you must look at your **Student Card** inside your dashboard to find and save your unique **Student ID**.
+            </div>
+            <button type="button" class="btn-modal-close" id="btn-close-modal">I Understand, Open Dashboard</button>
+        </div>
+    </div>
+
+    <script>
+        // === تهيئة الفايربيز ===
+        const firebaseConfig = {
+            apiKey: "AIzaSyAu-RNSkWIh7GecsipGdX1i7YDw2ouGwcM",
+            authDomain: "etemad-61e0c.firebaseapp.com",
+            projectId: "etemad-61e0c",
+            storageBucket: "etemad-61e0c.firebasestorage.app",
+            messagingSenderId: "147265453288",
+            appId: "1:147265453288:web:d43f1f2131eb28fd07dd5d",
+            measurementId: "G-ZHDY2Y87EE"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        let currentLang = 'en';
+        const translations = {
+            en: {
+                logo: 'Learning with <span class="highlight">Edu Languages Academy</span>',
+                'auth-title-login': 'Welcome Back',
+                'auth-subtitle-login': 'Log in to continue your journey to the top',
+                'auth-title-signup': 'Create New Account',
+                'auth-subtitle-signup': 'Join us today and master your English curriculum',
+                'label-name': 'Full Name',
+                'label-email': 'Email Address',
+                'label-phone': 'Phone Number',
+                'label-teacher': 'Teacher Code (Optional)',
+                'btn-quick-admin': 'Quick Admin Login',
+                'label-pass': 'Password',
+                'link-forgot': 'Forgot Password?',
+                'btn-login': 'Login',
+                'btn-signup': 'Sign Up',
+                'text-dont-have': "Don't have an account? ",
+                'text-already-have': 'Already have an account? ',
+                'link-signup': 'Create one',
+                'link-login': 'Login here',
+                'modal-title': 'Important Notice!',
+                'modal-desc': 'Your account has been registered successfully! Please note that you must look at your **Student Card** inside your dashboard to find and save your unique **Student ID**.',
+                'modal-btn': 'I Understand, Open Dashboard'
+            },
+            ar: {
+                logo: 'التعلم مع <span class="highlight">Edu Languages Academy</span>',
+                'auth-title-login': 'أهلاً بعودتك',
+                'auth-subtitle-login': 'سجل دخولك لتكمل رحلتك نحو القمة',
+                'auth-title-signup': 'إنشاء حساب جديد',
+                'auth-subtitle-signup': 'انضم إلينا اليوم وتفوق في منهج اللغة الإنجليزية',
+                'label-name': 'الاسم بالكامل',
+                'label-email': 'البريد الإلكتروني',
+                'label-phone': 'رقم الهاتف',
+                'label-teacher': 'كود المدرس (إختياري)',
+                'btn-quick-admin': 'دخول سريع للمسؤول',
+                'label-pass': 'كلمة المرور',
+                'link-forgot': 'نسيت كلمة المرور؟',
+                'btn-login': 'تسجيل الدخول',
+                'btn-signup': 'إنشاء الحساب',
+                'text-dont-have': 'ليس لديك حساب؟ ',
+                'text-already-have': 'لديك حساب بالفعل؟ ',
+                'link-signup': 'أنشئ حساباً الآن',
+                'link-login': 'سجل دخولك هنا',
+                'modal-title': 'تنويه هام جداً!',
+                'modal-desc': 'تم تسجيل حسابك بنجاح! يرجى الانتباه أنه يجب عليك مراجعة (بطاقة الطالب - Student Card) داخل لوحة التحكم الخاصة بك لمعرفة وحفظ الـ ID الفريد الخاص بك.',
+                'modal-btn': 'فهمت، افتح لوحة التحكم'
+            }
+        };
+
+        function applyTranslations() {
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[currentLang] && translations[currentLang][key]) {
+                    element.innerHTML = translations[currentLang][key];
+                }
+            });
+            document.getElementById('modal-title-text').innerText = translations[currentLang]['modal-title'];
+            document.getElementById('modal-desc-text').innerText = translations[currentLang]['modal-desc'];
+            document.getElementById('btn-close-modal').innerText = translations[currentLang]['modal-btn'];
+        }
+
+        document.getElementById('lang-toggle').addEventListener('click', () => {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('lang-toggle').innerText = currentLang === 'ar' ? 'English' : 'العربية';
+            applyTranslations();
+        });
+
+        const authForm = document.getElementById('auth-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const switchBtn = document.getElementById('switch-auth-mode');
+        
+        const nameField = document.getElementById('name-field');
+        const emailGroup = document.getElementById('email-group');
+        const phoneGroup = document.getElementById('phone-group');
+        const teacherField = document.getElementById('teacher-field');
+        const passwordGroup = document.getElementById('password-group');
+        const forgotPasswordArea = document.getElementById('forgot-password-area');
+        const footerText = document.getElementById('footer-text');
+
+        const inputEmail = document.getElementById('user-email');
+        const inputPhone = document.getElementById('user-phone');
+        const inputPass = document.getElementById('user-password');
+        const inputName = document.getElementById('user-name');
+
+        let currentMode = 'login'; 
+
+        function updateFormUI() {
+            if (currentMode === 'login') {
+                nameField.style.display = 'none';
+                emailGroup.style.display = 'block';
+                phoneGroup.style.display = 'block';
+                teacherField.style.display = 'block';
+                passwordGroup.style.display = 'block';
+                forgotPasswordArea.style.display = 'flex';
+
+                inputEmail.setAttribute('required', 'true');
+                inputPhone.setAttribute('required', 'true');
+                inputPass.setAttribute('required', 'true');
+                inputName.removeAttribute('required');
+
+                submitBtn.querySelector('span').setAttribute('data-i18n', 'btn-login');
+                footerText.setAttribute('data-i18n', 'text-dont-have');
+                switchBtn.setAttribute('data-i18n', 'link-signup');
+                document.getElementById('auth-title').setAttribute('data-i18n', 'auth-title-login');
+                document.getElementById('auth-subtitle').setAttribute('data-i18n', 'auth-subtitle-login');
+
+            } else if (currentMode === 'signup') {
+                nameField.style.display = 'block';
+                emailGroup.style.display = 'block';
+                phoneGroup.style.display = 'block';
+                teacherField.style.display = 'none';
+                passwordGroup.style.display = 'block';
+                forgotPasswordArea.style.display = 'none';
+
+                inputEmail.setAttribute('required', 'true');
+                inputPhone.setAttribute('required', 'true');
+                inputPass.setAttribute('required', 'true');
+                inputName.setAttribute('required', 'true');
+
+                submitBtn.querySelector('span').setAttribute('data-i18n', 'btn-signup');
+                footerText.setAttribute('data-i18n', 'text-already-have');
+                switchBtn.setAttribute('data-i18n', 'link-login');
+                document.getElementById('auth-title').setAttribute('data-i18n', 'auth-title-signup');
+                document.getElementById('auth-subtitle').setAttribute('data-i18n', 'auth-subtitle-signup');
+            }
+            applyTranslations();
+        }
+
+        switchBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            currentMode = (currentMode === 'login') ? 'signup' : 'login';
+            updateFormUI();
+        });
+
+        // 👈 التعديل المطلوب: عند الضغط على نسيت الباسورد يتوجه لصفحة supp.html فوراً
+        document.getElementById('btn-reset-mode-trigger').addEventListener('click', () => {
+            window.location.href = 'supp.html';
+        });
+
+        document.getElementById('btn-close-modal').addEventListener('click', () => {
+            document.getElementById('id-notice-modal').style.display = 'none';
+            window.location.href = 'index.html';
+        });
+
+        function verifyAdminCodeQuickly() {
+            const teacherCodeValue = document.getElementById('teacher-code').value.trim();
+            if (teacherCodeValue === 'abdo-12' || teacherCodeValue === 'etemad-12') {
+                localStorage.setItem('activeAdminCode', teacherCodeValue);
+                alert(currentLang === 'ar' ? '✨ كود صحيح! جاري فتح لوحة المسؤول...' : '✨ Valid code! Opening Admin Dashboard...');
+                window.location.href = 'admin-dashboard.html';
+            } else {
+                alert(currentLang === 'ar' ? '❌ كود المدرس غير صحيح!' : '❌ Incorrect teacher code!');
+            }
+        }
+
+        document.getElementById('btn-quick-admin-login').addEventListener('click', () => {
+            verifyAdminCodeQuickly();
+        });
+
+        // هندلة إرسال البيانات للفايربيز (تسجيل الدخول والإنشاء العادي)
+        authForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            if (currentMode === 'login') {
+                const email = inputEmail.value.trim();
+                const password = inputPass.value;
+                const teacherCodeValue = document.getElementById('teacher-code').value.trim();
+
+                if (teacherCodeValue === 'abdo-12' || teacherCodeValue === 'etemad-12') {
+                    verifyAdminCodeQuickly();
+                    return;
+                }
+
+                auth.signInWithEmailAndPassword(email, password)
+                    .then(() => { window.location.href = 'index.html'; })
+                    .catch((error) => { alert(error.message); });
+
+            } else if (currentMode === 'signup') {
+                const email = inputEmail.value.trim();
+                const password = inputPass.value;
+                const fullName = inputName.value.trim();
+                const phone = inputPhone.value.trim();
+
+                auth.createUserWithEmailAndPassword(email, password)
+                    .then((userCredential) => {
+                        const user = userCredential.user;
+                        return db.collection('users').doc(user.uid).set({
+                            uid: user.uid,
+                            name: fullName,
+                            email: email,
+                            phone: phone,
+                            role: 'student',
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                        }).then(() => {
+                            document.getElementById('id-notice-modal').style.display = 'flex';
+                        });
+                    })
+                    .catch((error) => { alert(error.message); });
+            }
+        });
+
+        applyTranslations();
+    </script>
+</body>
+</html>

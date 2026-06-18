@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مركز الدعم الفني والتواصل المباشر | Edu Languages Academy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- استدعاء مكتبات الفايربيز الأساسية (Compat SDK) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #1ebd5c;
+            --primary-hover: #17a44e;
+            --bg-color: #f8fafc;
+            --text-dark: #0f172a;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            padding: 15px;
+        }
+
+        @media (min-width: 768px) {
+            body { padding: 30px; }
+        }
+
+        /* الهيدر الاحترافي الجديد */
+        .support-header {
+            background: linear-gradient(135deg, var(--primary-color), #139646);
+            padding: 25px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 10px 25px rgba(30, 189, 92, 0.15);
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header-info h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+        @media (min-width: 768px) { .header-info h1 { font-size: 1.8rem; } }
+
+        .header-info p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            font-weight: 600;
+        }
+
+        .header-icon i {
+            font-size: 2.5rem;
+            opacity: 0.85;
+        }
+
+        /* نظام التخطيط الشبكي */
+        .support-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 992px) {
+            .support-container {
+                grid-template-columns: 1fr 1.3fr;
+            }
+        }
+
+        /* كروت الواجهة المطورة */
+        .support-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 2px dashed var(--border-color);
+            color: #1e293b;
+        }
+
+        .card-title i {
+            color: var(--primary-color);
+            font-size: 1.3rem;
+        }
+
+        .card-desc {
+            font-size: 0.9rem;
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        /* عناصر الفورم الحديثة */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            color: #334155;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            outline: none;
+            transition: all 0.2s ease;
+            background-color: #f8fafc;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(30, 189, 92, 0.1);
+        }
+
+        textarea.form-control {
+            resize: none;
+            height: 130px;
+        }
+
+        /* تصميم الأزرار التفاعلية */
+        .btn-submit {
+            background: linear-gradient(135deg, var(--primary-color), #17a44e);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+            width: 100%;
+            box-shadow: 0 4px 12px rgba(30, 189, 92, 0.2);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(30, 189, 92, 0.3);
+        }
+
+        /* تصميم غرفة شات بريميوم (WhatsApp Style) */
+        .chat-box-wrapper {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            background: #f1f5f9;
+        }
+
+        .chat-box-header {
+            background: #ffffff;
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 1.5s infinite;
+        }
+
+        .chat-box {
+            height: 340px;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            scroll-behavior: smooth;
+        }
+
+        /* تصميم فقاعات المحادثة */
+        .chat-message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            line-height: 1.5;
+            word-break: break-word;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            animation: fadeInMessage 0.3s ease-out;
+        }
+
+        .message-admin {
+            background-color: #ffffff;
+            color: var(--text-dark);
+            align-self: flex-start;
+            border-top-right-radius: 2px;
+        }
+
+        .message-user {
+            background: linear-gradient(135deg, var(--primary-color), #17a44e);
+            color: white;
+            align-self: flex-end;
+            border-top-left-radius: 2px;
+        }
+
+        /* منطقة الإدخال والشات السفلي */
+        .chat-input-area {
+            display: flex;
+            gap: 10px;
+            padding: 12px;
+            background: #ffffff;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .chat-input-area .form-control {
+            background-color: #f1f5f9;
+        }
+
+        .btn-send-chat {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0 22px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .btn-send-chat:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-send-chat:disabled, .chat-input-area .form-control:disabled {
+            background-color: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        /* الأنيميشن والتأثيرات الحركية */
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.6; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.6; }
+        }
+
+        @keyframes fadeInMessage {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- هيدر الصفحة الرئيسي المطور -->
+    <header class="support-header">
+        <div class="header-info">
+            <h1>مركز الدعم الفني والتواصل المباشر</h1>
+            <p>منصة Edu Languages Academy</p>
+        </div>
+        <div class="header-icon">
+            <i class="fa-solid fa-headset"></i>
+        </div>
+    </header>
+
+    <main class="support-container">
+        
+        <!-- العمود الأيمن: فتح تذكرة دعم جديدة -->
+        <section class="support-card">
+            <div class="card-title">
+                <i class="fa-solid fa-ticket"></i>
+                <span>فتح تذكرة دعم جديدة</span>
+            </div>
+            <p class="card-desc">
+                إذا واجهتك مشكلة تقنية بالحساب، أو في تفعيل الأكواد المالية، أرسل تفاصيلها للإدارة فوراً وسنقوم بحلها.
+            </p>
+
+            <form id="ticket-form">
+                <div class="form-group">
+                    <label>قسم وأصل المشكلة:</label>
+                    <select class="form-control" id="ticket-category">
+                        <option value="تقنية">مشكلة تقنية بالمنصة</option>
+                        <option value="حساب">نسيت كلمة المرور / ID الطالب</option>
+                        <option value="مالي">مشكلة في كود تفعيل المحاضرات</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>اكتب تفاصيل مشكلتك بوضوح:</label>
+                    <textarea class="form-control" id="ticket-details" placeholder="اكتب شكواك أو استفسارك هنا للمراجعة والمساعدة الإدارية..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="fa-solid fa-paper-plane"></i> إرسال التذكرة للإدارة
+                </button>
+            </form>
+        </section>
+
+        <!-- العمود الأيسر: غرفة الرد السريع والاستشارات حية -->
+        <section class="support-card">
+            <div class="card-title">
+                <span class="status-dot"></span>
+                <span>غرفة الرد السريع والاستشارات الفورية</span>
+            </div>
+            <p class="card-desc">بإمكانك التحدث  لحل مشكلتك في الحال.</p>
+
+            <!-- حاوية صندوق الشات الحي بتصميمه الجديد -->
+            <div class="chat-box-wrapper">
+                <div class="chat-box-header">
+                    <span class="status-dot"></span>
+                    <span style="font-weight: 700; font-size: 0.85rem; color: #475569;">قسم الدعم متصل الآن ونشط</span>
+                </div>
+                
+                <div class="chat-box" id="chat-box-messages">
+                    <div class="chat-message message-admin">
+                        جاري الاتصال بـ سيرفر الدعم الآمن... ستبدأ المحادثة خلال لحظات.
+                    </div>
+                </div>
+
+                <!-- منطقة إرسال رسائل الشات -->
+                <div class="chat-input-area">
+                    <input type="text" id="chat-input-text" class="form-control" placeholder="اكتب رسالتك أو سؤالك هنا..." disabled>
+                    <button type="button" class="btn-send-chat" id="btn-send-message" disabled>
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // === 1. تهيئة الفايربيز الأساسية ===
+        const firebaseConfig = {
+            apiKey: "AIzaSyAu-RNSkWIh7GecsipGdX1i7YDw2ouGwcM",
+            authDomain: "etemad-61e0c.firebaseapp.com",
+            projectId: "etemad-61e0c",
+            storageBucket: "etemad-61e0c.firebasestorage.app",
+            messagingSenderId: "147265453288",
+            appId: "1:147265453288:web:d43f1f2131eb28fd07dd5d",
+            measurementId: "G-ZHDY2Y87EE"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        let guestUID = null;
+        const chatBox = document.getElementById('chat-box-messages');
+        const chatInput = document.getElementById('chat-input-text');
+        const chatSendBtn = document.getElementById('btn-send-message');
+
+        // === 2. تفعيل تسجيل الدخول المجهول ===
+        auth.onAuthStateChanged((user) => {
+            if (!user) {
+                auth.signInAnonymously()
+                    .catch((error) => { alert("خطأ في الاتصال بالدعم الفني: " + error.message); });
+            } else {
+                guestUID = user.uid;
+                enableChatSystem();
+            }
+        });
+
+        // تفعيل الشات وجلب الرسائل حياً وفرزها محلياً
+        function enableChatSystem() {
+            chatInput.disabled = false;
+            chatSendBtn.disabled = false;
+            
+            const initialGreeting = `<div class="chat-message message-admin">أهلاً بك في مركز الدعم! كيف يمكننا مساعدتك اليوم في استعادة حسابك أو حل مشكلتك؟</div>`;
+            chatBox.innerHTML = initialGreeting;
+
+            // استماع حي بدون orderBy سيرفر لتفادي مشكلة الـ null timestamp
+            db.collection('support_chats')
+              .doc(guestUID)
+              .collection('messages')
+              .onSnapshot((snapshot) => {
+                  chatBox.innerHTML = initialGreeting;
+                  
+                  // تجميع المستندات لفرزها محلياً بشكل آمن
+                  let localMessagesArray = [];
+                  snapshot.forEach((doc) => {
+                      let data = doc.data();
+                      localMessagesArray.push(data);
+                  });
+
+                  // الترتيب الزمني المحلي الذكي
+                  localMessagesArray.sort((a, b) => {
+                      let timeA = a.timestamp ? a.timestamp.seconds : Date.now() / 1000;
+                      let timeB = b.timestamp ? b.timestamp.seconds : Date.now() / 1000;
+                      return timeA - timeB;
+                  });
+
+                  // رندر الرسائل على الواجهة بعد الترتيب
+                  localMessagesArray.forEach((data) => {
+                      const msgDiv = document.createElement('div');
+                      msgDiv.classList.add('chat-message');
+                      
+                      if (data.sender === 'admin') {
+                          msgDiv.classList.add('message-admin');
+                      } else {
+                          msgDiv.classList.add('message-user');
+                      }
+                      
+                      // قراءة النص بشكل مرن من الحقول المحتملة
+                      msgDiv.innerText = data.text || data.message || '';
+                      chatBox.appendChild(msgDiv);
+                  });
+                  
+                  chatBox.scrollTop = chatBox.scrollHeight;
+              }, (error) => {
+                  console.error("حدث خطأ في جلب الشات: ", error);
+              });
+        }
+
+        // === 3. إرسال رسائل الشات الحية مع الربط الفوري باللوحة ===
+        function sendChatMessage() {
+            const text = chatInput.value.trim();
+            if (!text || !guestUID) return;
+
+            // 1. إرسال رسالة الشات الفرعية
+            db.collection('support_chats').doc(guestUID).collection('messages').add({
+                text: text,
+                message: text,
+                sender: 'guest_user',
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                chatInput.value = '';
+                
+                // 2. تحديث أو إنشاء مستند دعم رئيسي فوراً ليظهر الطالب في لوحة تحكم الأدمن في نفس الثانية!
+                db.collection('support_tickets').doc(guestUID).set({
+                    guestUID: guestUID,
+                    category: "دردشة مباشرة لايف",
+                    details: "قناة محادثة نشطة ومفتوحة حالياً مع الطالب من غرفة الرد السريع.",
+                    status: 'open',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+
+            }).catch((err) => {
+                alert("تعذر إرسال الرسالة: " + err.message);
+            });
+        }
+
+        chatSendBtn.addEventListener('click', sendChatMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendChatMessage();
+        });
+
+        // === 4. هندلة فورم تذاكر الدعم المكتوبة ===
+        document.getElementById('ticket-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const category = document.getElementById('ticket-category').value;
+            const details = document.getElementById('ticket-details').value.trim();
+
+            if (!guestUID) {
+                alert("يرجى الانتظار لحين تهيئة الاتصال الآمن بالسيرفر...");
+                return;
+            }
+
+            db.collection('support_tickets').doc(guestUID).set({
+                guestUID: guestUID,
+                category: category,
+                details: details,
+                status: 'open',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true }).then(() => {
+                alert("✅ تم إرسال تذكرتك بنجاح للإدارة! تابع رد الدعم هنا في غرفة الرد السريع.");
+                document.getElementById('ticket-details').value = '';
+            }).catch((error) => {
+                alert("❌ فشل إرسال التذكرة: " + error.message);
+            });
+        });
+    </script>
+</body>
+</html>

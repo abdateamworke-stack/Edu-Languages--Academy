@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم الطالب | Edu Languages Academy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- استدعاء مكتبات الفايربيز الأساسية (Compat SDK) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        :root {
+            --primary-green: #1ebd5c;
+            --primary-green-hover: #17a44e;
+            --bg-light: #f8f9fa;
+            --card-light: #ffffff;
+            --text-light: #2d3548;
+            --border-color: #e2e8f0;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Cairo', sans-serif; 
+        }
+
+        body { 
+            background-color: var(--bg-light); 
+            color: var(--text-light); 
+            padding: 20px; 
+        }
+
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+        }
+
+        /* الهيدر الرئيسي */
+        .dashboard-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 30px; 
+            padding-bottom: 15px; 
+            border-bottom: 2px solid rgba(30, 189, 92, 0.2); 
+        }
+
+        .dashboard-title { 
+            font-size: 1.8rem; 
+            font-weight: 800; 
+            color: var(--primary-green); 
+        }
+
+        .header-actions { 
+            display: flex; 
+            gap: 12px; 
+        }
+
+        .btn-action { 
+            background: var(--card-light); 
+            border: 1px solid #ddd; 
+            padding: 8px 16px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            color: inherit; 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            transition: all 0.2s ease;
+        }
+
+        .btn-action:hover {
+            background-color: #f1f5f9;
+        }
+
+        /* نظام تقسيم اللوحة */
+        .dashboard-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 2fr; 
+            gap: 25px; 
+        }
+
+        @media (max-width: 768px) { 
+            .dashboard-grid { 
+                grid-template-columns: 1fr; 
+            } 
+        }
+
+        /* كارت ملف الطالب (الأيمن) */
+        .student-profile-card { 
+            background-color: var(--card-light); 
+            border: 1px solid rgba(30, 189, 92, 0.2); 
+            border-radius: 20px; 
+            padding: 24px; 
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            text-align: center; 
+            height: fit-content; 
+        }
+
+        .avatar-container { 
+            position: relative; 
+            margin-bottom: 15px; 
+        }
+
+        .student-avatar { 
+            width: 110px; 
+            height: 110px; 
+            border-radius: 50%; 
+            object-fit: cover; 
+            border: 4px solid var(--primary-green); 
+            background: #f1f5f9; 
+        }
+
+        .grade-badge { 
+            background: var(--primary-green); 
+            color: #ffffff; 
+            font-weight: 800; 
+            font-size: 0.85rem; 
+            padding: 4px 12px; 
+            border-radius: 50px; 
+            margin-top: -10px; 
+            z-index: 2; 
+            position: relative; 
+            display: inline-block; 
+            box-shadow: 0 2px 8px rgba(30, 189, 92, 0.3);
+        }
+
+        .student-details-list { 
+            width: 100%; 
+            margin-top: 20px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 12px; 
+        }
+
+        .detail-item { 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            background: rgba(0, 0, 0, 0.02); 
+            padding: 10px 14px; 
+            border-radius: 10px; 
+            border-right: 4px solid var(--primary-green); 
+            text-align: right; 
+        }
+
+        .detail-item i { 
+            color: var(--primary-green); 
+            font-size: 1.1rem; 
+            width: 20px; 
+            text-align: center; 
+        }
+
+        .detail-label { 
+            font-size: 0.85rem; 
+            color: #777; 
+            display: block; 
+        }
+
+        .detail-value { 
+            font-weight: 700; 
+            font-size: 1rem; 
+            word-break: break-word; 
+            color: #1e293b;
+        }
+
+        /* كروت الخدمات والمحتوى (الأيسر) */
+        .services-container { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 25px; 
+        }
+
+        .service-card { 
+            background: var(--card-light); 
+            border-radius: 20px; 
+            padding: 24px; 
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); 
+            border: 1px solid #eee; 
+        }
+
+        .card-header-title { 
+            font-size: 1.2rem; 
+            font-weight: 700; 
+            margin-bottom: 15px; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            color: var(--primary-green); 
+        }
+
+        .select-grade { 
+            width: 100%; 
+            padding: 12px; 
+            font-size: 1rem; 
+            font-weight: 700; 
+            border: 2px solid #ddd; 
+            border-radius: 10px; 
+            background: var(--card-light); 
+            color: inherit; 
+            outline: none; 
+            cursor: pointer; 
+            transition: border-color 0.2s;
+        }
+
+        .select-grade:focus {
+            border-color: var(--primary-green);
+        }
+
+        /* تصميم كروت الكورسات الفاتح والمميز */
+        .subscribed-courses-area { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
+            margin-top: 10px; 
+        }
+
+        .active-course-box { 
+            display: flex; 
+            background: #ffffff; 
+            border: 2px solid var(--primary-green); 
+            border-radius: 18px; 
+            overflow: hidden; 
+            box-shadow: 0 4px 15px rgba(30, 189, 92, 0.08); 
+            align-items: center; 
+            justify-content: space-between; 
+            padding: 20px; 
+            position: relative; 
+        }
+
+        @media (max-width: 576px) {
+            .active-course-box {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+                align-items: center;
+            }
+            .course-info-side {
+                flex-direction: column;
+            }
+        }
+
+        .course-info-side { 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+        }
+
+        .course-icon-wrapper { 
+            background: rgba(30, 189, 92, 0.1); 
+            width: 60px; 
+            height: 60px; 
+            border-radius: 12px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            border: 1px solid var(--primary-green); 
+        }
+
+        .course-icon-wrapper i { 
+            font-size: 1.8rem; 
+            color: var(--primary-green); 
+        }
+        
+        .btn-start-now { 
+            padding: 12px 28px; 
+            background: linear-gradient(135deg, var(--primary-green), #149646); 
+            color: #ffffff; 
+            border: none; 
+            border-radius: 12px; 
+            font-weight: 800; 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            text-decoration: none; 
+            transition: transform 0.2s, box-shadow 0.2s; 
+            box-shadow: 0 4px 12px rgba(30, 189, 92, 0.25); 
+        }
+
+        .btn-start-now:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 6px 18px rgba(30, 189, 92, 0.4); 
+        }
+        
+        .no-courses-msg { 
+            text-align: center; 
+            padding: 25px; 
+            color: #777; 
+            font-weight: 600; 
+            border: 2px dashed var(--border-color); 
+            border-radius: 14px; 
+            background: rgba(0,0,0,0.01); 
+        }
+
+        /* الروابط العائمة والتنقل السريع */
+        .navigation-links-area {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-nav-link {
+            text-decoration: none; 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 8px; 
+            padding: 12px 24px; 
+            background: rgba(30, 189, 92, 0.08); 
+            color: var(--primary-green); 
+            border: 1px solid var(--primary-green); 
+            border-radius: 50px; 
+            font-weight: 700; 
+            width: fit-content;
+            transition: all 0.2s ease;
+        }
+
+        .btn-nav-link:hover {
+            background: var(--primary-green);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        /* زر العودة للصفحة الرئيسية العائم */
+        .floating-home-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: linear-gradient(135deg, #1ebd5c, #149646);
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-weight: 800;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 25px rgba(30, 189, 92, 0.3);
+            z-index: 9999;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .floating-home-btn i {
+            font-size: 1.1rem;
+        }
+
+        .floating-home-btn:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 12px 30px rgba(30, 189, 92, 0.5);
+        }
+
+        @media (max-width: 576px) {
+            .floating-home-btn {
+                padding: 14px;
+                bottom: 20px;
+                left: 20px;
+            }
+            .floating-home-btn span {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- هيدر الصفحة المستقر على الوضع النهاري -->
+        <header class="dashboard-header">
+            <div class="dashboard-title">لوحة تحكم الطالب</div>
+            <div class="header-actions">
+                <button id="btn-logout" class="btn-action" style="color: #ff4d4d;">
+                    <i class="fa-solid fa-right-from-bracket"></i> تسجيل خروج
+                </button>
+            </div>
+        </header>
+
+        <div class="dashboard-grid">
+            <!-- الكارت الأيمن: بيانات الطالب -->
+            <aside class="student-profile-card">
+                <div class="avatar-container">
+                    <img id="student-img" class="student-avatar" src="111.jpg" alt="صورة الطالب">
+                    <div id="student-grade-badge" class="grade-badge">لم يتم تحديد الصف</div>
+                </div>
+
+                <div class="student-details-list">
+                    <div class="detail-item">
+                        <i class="fa-solid fa-user"></i>
+                        <div>
+                            <span class="detail-label">اسم الطالب</span>
+                            <span id="lbl-name" class="detail-value">جاري التحميل...</span>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <i class="fa-solid fa-phone"></i>
+                        <div>
+                            <span class="detail-label">رقم الهاتف</span>
+                            <span id="lbl-phone" class="detail-value">جاري التحميل...</span>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <i class="fa-solid fa-box-open"></i>
+                        <div>
+                            <span class="detail-label">باقة الاشتراك الحالية</span>
+                            <span id="lbl-package" class="detail-value" style="color: var(--primary-green);">لا توجد باقة نشطة</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-item">
+                        <i class="fa-solid fa-id-badge"></i>
+                        <div>
+                            <span class="detail-label">الكود المميز (ID)</span>
+                            <span id="lbl-id" class="detail-value">-------</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- الجزء الأيسر: كورسات وخدمات الطالب -->
+            <main class="services-container">
+                <!-- كارد المقررات المفعّلة -->
+                <div class="service-card">
+                    <div class="card-header-title">
+                        <i class="fa-solid fa-book-bookmark"></i> كورساتي التعليمية النشطة
+                    </div>
+                    <div class="subscribed-courses-area" id="courses-display-area">
+                        <div class="no-courses-msg">لم تقم بالاشتراك في أي كورس بعد. قم بزيارة صفحة الكورسات لتفعيل حسابك.</div>
+                    </div>
+                </div>
+
+                <!-- كارد اختيار وتعديل الصف الدراسي -->
+                <div class="service-card">
+                    <div class="card-header-title">
+                        <i class="fa-solid fa-layer-group"></i> اختر الصف الدراسي الخاص بك
+                    </div>
+                    <select id="select-grade" class="select-grade">
+                        <option value="" disabled selected>-- اختر من هنا --</option>
+                        <option value="grade7">الصف الأول الإعدادي (Grade 7)</option>
+                        <option value="grade8">الصف الثاني الإعدادي (Grade 8)</option>
+                        <option value="grade9">الصف الثالث الإعدادي (Grade 9)</option>
+                    </select>
+                </div>
+
+                <!-- أزرار التنقل السريع السفلى -->
+                <div class="navigation-links-area">
+                    <a href="courses.html" class="btn-nav-link">
+                        <i class="fa-solid fa-graduation-cap"></i> تصفح وتفعيل الكورسات والمناهج <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                    
+                    <a href="supp.html" class="btn-nav-link">
+                        <i class="fa-solid fa-headset"></i> إرسال الدعم الفني والاستفسار <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- زر العودة العائم -->
+    <a href="index.html" class="floating-home-btn" title="العودة للوحة التحكم الرئيسية">
+        <i class="fa-solid fa-house-chimney"></i>
+        <span>الرئيسية</span>
+    </a>
+
+    <script>
+        // تهيئة الفايربيز
+        const firebaseConfig = {
+            apiKey: "AIzaSyAu-RNSkWIh7GecsipGdX1i7YDw2ouGwcM",
+            authDomain: "etemad-61e0c.firebaseapp.com",
+            projectId: "etemad-61e0c",
+            storageBucket: "etemad-61e0c.firebasestorage.app",
+            messagingSenderId: "147265453288",
+            appId: "1:147265453288:web:d43f1f2131eb28fd07dd5d"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        const lblName = document.getElementById('lbl-name');
+        const lblPhone = document.getElementById('lbl-phone');
+        const lblPackage = document.getElementById('lbl-package');
+        const lblId = document.getElementById('lbl-id');
+        const selectGrade = document.getElementById('select-grade');
+        const badgeGrade = document.getElementById('student-grade-badge');
+        const coursesArea = document.getElementById('courses-display-area');
+
+        const gradeNamesMapping = {
+            grade7: "الصف الأول الإعدادي",
+            grade8: "الصف الثاني الإعدادي",
+            grade9: "الصف الثالث الإعدادي"
+        };
+
+        // تتبع حالة المصادقة وجلب البيانات حياً
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                db.collection('users').doc(user.uid).onSnapshot((doc) => {
+                    if (doc.exists) {
+                        const data = doc.data();
+                        
+                        lblName.innerText = data.name || "طالب الأكاديمية";
+                        lblPhone.innerText = data.phone || "لا يوجد رقم هاتف";
+                        lblId.innerText = user.uid.substring(0, 9).toUpperCase();
+                        lblPackage.innerText = data.activePackageName || "لا توجد باقة نشطة";
+
+                        if (data.selectedGrade) {
+                            selectGrade.value = data.selectedGrade;
+                            badgeGrade.innerText = gradeNamesMapping[data.selectedGrade] || "لم يتم تحديد الصف";
+                        }
+
+                        // عرض الكورسات المشترك بها بتنسيق يتناسب مع المظهر الفاتح
+                        const subs = data.subscriptions || [];
+                        if (subs.length > 0) {
+                            coursesArea.innerHTML = '';
+                            subs.forEach(gradeId => {
+                                const titleOfCourse = gradeNamesMapping[gradeId] || "كورس مخصص";
+                                coursesArea.innerHTML += `
+                                    <div class="active-course-box">
+                                        <div class="course-info-side">
+                                            <div class="course-icon-wrapper">
+                                                <i class="fa-solid fa-clapperboard"></i>
+                                            </div>
+                                            <div>
+                                                <h3 style="color:#2d3548; font-size:1.15rem; font-weight:800;">منهج اللغة الإنجليزية بالكامل</h3>
+                                                <p style="font-size:0.85rem; color:var(--primary-green); font-weight:700; margin-top:2px;">${titleOfCourse}</p>
+                                            </div>
+                                        </div>
+                                        <a href="lessons.html?grade=${gradeId}" class="btn-start-now">
+                                            دخول الحصة <i class="fa-solid fa-circle-play"></i>
+                                        </a>
+                                    </div>
+                                `;
+                            });
+                        } else {
+                            coursesArea.innerHTML = `<div class="no-courses-msg">لم تقم بالاشتراك في أي كورس بعد. قم بزيارة صفحة الكورسات لتفعيل حسابك.</div>`;
+                        }
+                    }
+                });
+            } else {
+                window.location.href = 'login.html';
+            }
+        });
+
+        // تحديث الصف الدراسي فور الاختيار
+        selectGrade.addEventListener('change', () => {
+            const chosenGrade = selectGrade.value;
+            const user = auth.currentUser;
+            if (user) {
+                db.collection('users').doc(user.uid).update({ selectedGrade: chosenGrade });
+            }
+        });
+
+        // تسجيل الخروج
+        document.getElementById('btn-logout').addEventListener('click', () => {
+            auth.signOut().then(() => window.location.href = 'login.html');
+        });
+    </script>
+</body>
+</html>
